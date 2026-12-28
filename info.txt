@@ -5,7 +5,9 @@ ssh -p 8001 and@79.174.37.235
 nc -vz 79.174.37.235 8001
 telnet 79.174.37.235 8001
 
-
+curl ifconfig.me
+hostname -i
+curl ifconfig.me
 
 adduser and
 usermod -aG sudo and
