@@ -1,6 +1,12 @@
 info file
 ls
 
+ssh -p 8001 and@79.174.37.235
+nc -vz 79.174.37.235 8001
+telnet 79.174.37.235 8001
+
+
+
 adduser and
 usermod -aG sudo and
 Password - 2106!!
@@ -9,6 +15,8 @@ Sudo whoami
 Скопировать файл на сервер
 scp bootstrap-server.sh gift7:/tmp/
 scp bootstrap-server.sh root@108.165.106.93:/tmp
+
+ssh-copy-id -i ~/.ssh/gift7.pub -p 8001 and@79.174.37.235
 
 VIM
 Ctrl+Z <-> fg
