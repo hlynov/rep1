@@ -1,1 +1,36 @@
 info file
+ls
+VIM
+Ctrl+Z <-> fg
+Рекомендую Ctrl+Z → fg для быстрого переключения между Vim и терминалом.
+:.w !bash - выполнить текущую строку открытого файла
+:2,5w !bash
+:r !ls -la - Результат будет вставлен после текущей строки.
+:terminal bash
+Ctrl+ww
+Ctrl+wq
+
+
+
+bash: line 1: cmd: command not found
+echo $cmd
+bash -c $cmd
+
+bash -c $(head -n 2 info.txt)
+
+
+git config --global user.name "Ваше Имя"
+git config --global user.email "ваш_email@example.com"
+
+git clone https://github.com/hlynov/rep1.git
+git add имя_файла.txt  # Добавить один файл
+git add .              # Добавить все изменения в папке
+git commit -m "Краткое описание ваших изменений"
+git push -u origin main
+
+git remote add origin https://github.com/hlynov/rep1.git
+
+cmd="ls"
+eval "$cmd"
+
+
