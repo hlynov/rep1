@@ -1,5 +1,15 @@
 info file
 ls
+
+adduser and
+usermod -aG sudo and
+Password - 2106!!
+Sudo whoami
+
+Скопировать файл на сервер
+scp bootstrap-server.sh gift7:/tmp/
+scp bootstrap-server.sh root@108.165.106.93:/tmp
+
 VIM
 Ctrl+Z <-> fg
 Рекомендую Ctrl+Z → fg для быстрого переключения между Vim и терминалом.
