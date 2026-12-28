@@ -19,6 +19,7 @@ scp bootstrap-server.sh gift7:/tmp/
 scp bootstrap-server.sh root@108.165.106.93:/tmp
 
 ssh-copy-id -i ~/.ssh/gift7.pub -p 8001 and@79.174.37.235
+sudo bash /tmp/bootstrap-server.sh
 
 VIM
 Ctrl+Z <-> fg
