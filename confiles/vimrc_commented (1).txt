@@ -1,0 +1,558 @@
+" AUTHOR / ORIGINAL CONFIGURATION: KARLKORP
+" COPYRIGHT (C) KARLKORP
+" E-MAIL: LISPGOD@GMAIL.COM
+" Обновлённая конфигурация для Vim 8/9 в iTerm2 (macOS).
+" Комментарии на русском языке. Настройки для GUI не требуются.
+" Не устанавливает плагины автоматически и не форматирует файлы автоматически при сохранении.
+
+" =============================================================================
+" 1. Основные настройки и плагины
+" =============================================================================
+
+" Использовать возможности Vim вместо режима совместимости с Vi.
+set nocompatible
+
+" Включить стандартные дополнительные переходы по парным конструкциям (%).
+if has('packages')
+    silent! packadd! matchit
+endif
+
+" Сохранить совместимость с уже установленным Vundle.
+" Если Vundle отсутствует, Vim запускается без сторонних плагинов.
+" Для новых плагинов можно использовать встроенные пакеты ~/.vim/pack/.
+if has('eval') && filereadable(expand('~/.vim/bundle/Vundle.vim/autoload/vundle.vim'))
+    set runtimepath+=~/.vim/bundle/Vundle.vim
+    filetype off
+    call vundle#begin()
+    Plugin 'VundleVim/Vundle.vim'
+    " Работа с Git.
+    Plugin 'tpope/vim-fugitive'
+    " Автоматическое закрытие HTML/XML-тегов.
+    Plugin 'alvan/vim-closetag'
+    " Разворачивание сокращений HTML/CSS.
+    Plugin 'mattn/emmet-vim'
+    " Строка состояния; при наличии заменяет встроенную строку.
+    Plugin 'itchyny/lightline.vim'
+    call vundle#end()
+endif
+
+" Определение типов файлов, файловые плагины и правила отступов.
+filetype plugin indent on
+
+" Подсветка синтаксиса (если включена в сборку Vim).
+if has('syntax')
+    syntax enable
+endif
+
+" Системный буфер обмена, если Vim собран с его поддержкой.
+if has('clipboard')
+    set clipboard=unnamed
+endif
+
+" Включить современную цветовую палитру только при поддержке терминалом.
+" iTerm2 поддерживает true color; внутри tmux/SSH нужна корректная настройка.
+if exists('+termguicolors') && ($COLORTERM ==# 'truecolor' || $COLORTERM ==# '24bit')
+    set termguicolors
+endif
+
+" Светлая тема сохранена из исходной конфигурации.
+" Для тёмной темы профиля iTerm2 замените light на dark.
+set background=light
+
+" =============================================================================
+" 2. Отступы и табуляция
+" =============================================================================
+
+" Tab в начале строки учитывает размер логического отступа.
+set smarttab
+" Вставлять пробелы вместо табуляций.
+set expandtab
+" Отображать табуляцию шириной 4 колонки.
+set tabstop=4
+" Округлять сдвигаемые отступы до кратных shiftwidth.
+set shiftround
+" Размер логического отступа.
+set shiftwidth=4
+" Tab и Backspace при редактировании учитывают 4 колонки.
+set softtabstop=4
+" Копировать отступ предыдущей строки.
+set autoindent
+" Сохранять структуру отступа при копировании.
+set copyindent
+" Контекстный отступ задают плагины типов файлов; глобальный smartindent не нужен.
+set nosmartindent
+" Не добавлять лишний второй пробел при объединении строк.
+set nojoinspaces
+
+" Makefile требует настоящие символы Tab в рецептах.
+augroup VimrcMakefileIndent
+    autocmd!
+    autocmd FileType make setlocal noexpandtab
+augroup END
+
+" =============================================================================
+" 3. Сохранение и защита данных
+" =============================================================================
+
+" Создавать swap-файлы для восстановления при сбое.
+set swapfile
+" Временная резервная копия во время записи; не хранить лишние постоянные копии.
+set writebackup
+set nobackup
+" Буфер может оставаться открытым с несохранёнными изменениями.
+set hidden
+" Перечитывать внешние изменения только для неизменённых буферов.
+set autoread
+" Не сохранять автоматически при переключении и запуске команд.
+set noautowrite
+set noautowriteall
+" Не менять рабочий каталог автоматически при переключении буферов.
+if exists('+autochdir')
+    set noautochdir
+endif
+" Не применять настройки из комментариев modeline произвольных файлов.
+set nomodeline
+" Если используется встроенное шифрование Vim, выбрать более современный метод.
+" Старые зашифрованные файлы Vim распознаёт по заголовку.
+if has('cryptv') && exists('+cryptmethod')
+    set cryptmethod=blowfish2
+endif
+" Не оставлять режим paste включённым постоянно.
+set nopaste
+
+" =============================================================================
+" 4. Кодировки и форматы файлов
+" =============================================================================
+
+" Внутренняя кодировка Vim.
+set encoding=utf-8
+" Предпочитать UTF-8; cp1251 и koi8-r оставлены для старых русских файлов.
+" Однобайтовые кодировки определяются неоднозначно; при необходимости:
+" :edit ++enc=koi8-r или :edit ++enc=cp1251
+set fileencodings=ucs-bom,utf-8,cp1251,koi8-r
+" Предпочитать Unix LF, но распознавать Windows CRLF и старый Mac CR.
+set fileformats=unix,dos,mac
+
+" =============================================================================
+" 5. Автодополнение и сессии
+" =============================================================================
+
+" Backspace может удалять отступы, переводы строк и предыдущий текст.
+set backspace=indent,eol,start
+" Источники дополнения: текущий, другие буферы, словари, теги и включения.
+if exists('+complete')
+    set complete=.,w,b,u,t,i
+endif
+" Синтаксическое omni-дополнение — запасной вариант без настройки filetype.
+if exists('+omnifunc')
+    set omnifunc=syntaxcomplete#Complete
+endif
+" Показывать меню вариантов автодополнения, в том числе единственный вариант.
+if exists('+completeopt')
+    set completeopt=menu,menuone,longest
+endif
+" Высота всплывающего меню — не более 7 строк.
+if exists('+pumheight')
+    set pumheight=7
+endif
+" Сохранять основные параметры сессии, вкладки, складки и размеры окон.
+if exists('+sessionoptions')
+    set sessionoptions=blank,buffers,curdir,folds,help,options,tabpages,winsize
+endif
+" Увеличить историю команд и глубину отмены.
+set history=1000
+set undolevels=5000
+" Сохранять позицию курсора, складки и настройки представлений.
+if exists('+viewoptions')
+    set viewoptions=cursor,folds,options
+endif
+
+" =============================================================================
+" 6. Внешний вид и навигация
+" =============================================================================
+
+" Высота командной строки.
+set cmdheight=1
+" Высота окна истории команд.
+if exists('+cmdwinheight')
+    set cmdwinheight=7
+endif
+" Показывать ориентир на 81-й колонке, не переносить текст при наборе принудительно.
+set textwidth=0
+if exists('+colorcolumn')
+    set colorcolumn=81
+endif
+" Обычные и относительные номера строк.
+set number
+if exists('+numberwidth')
+    set numberwidth=3
+endif
+if exists('+relativenumber')
+    set relativenumber
+endif
+" Контекст вокруг курсора при прокрутке.
+set scrolloff=10
+set scrolljump=10
+" Перенос длинных строк только на экране.
+set wrap
+if exists('+linebreak')
+    set nolinebreak
+endif
+" Разрешить выход за границы текста при блочном выделении.
+if exists('+virtualedit')
+    set virtualedit=block
+endif
+" Допустимые переходы курсора между строками.
+set whichwrap=<,>,[,]
+" Показывать невидимые символы: табуляцию и конечные пробелы.
+set list
+set listchars=tab:>~,trail:.
+" Сократить перерисовку во время выполнения макросов.
+set lazyredraw
+" Не подсвечивать текущие строку и столбец.
+if exists('+cursorline')
+    set nocursorline
+endif
+if exists('+cursorcolumn')
+    set nocursorcolumn
+endif
+" Отключить проверку орфографии по умолчанию.
+if exists('+spell')
+    set nospell
+    set spelllang=en_us
+endif
+" Отключить звуковые и визуальные сигналы.
+set noerrorbells
+set novisualbell
+" Не показывать стартовое сообщение, не сбрасывая остальные флаги shortmess.
+set shortmess+=I
+" Показывать незавершённую вводимую команду.
+set showcmd
+" Горизонтальные окна открываются снизу, вертикальные справа.
+set splitbelow
+set splitright
+set equalalways
+" Название текущего файла в заголовке терминала.
+set title
+" Всегда показывать панель вкладок и строку состояния.
+if exists('+showtabline')
+    set showtabline=2
+endif
+set laststatus=2
+" Не скрывать стандартный индикатор режима, если статусная строка не поддерживается.
+if has('eval') && exists('+statusline')
+    set noshowmode
+    " Путь, флаги буфера, формат файла, тип и положение курсора.
+    set statusline=%F%r%h%w%m
+    set statusline+=%=%y\ [%{&fileformat}]
+    set statusline+=\ Buffer:[%n]\ Column:[%v]\ Line:%l/%L\ [%p%%]
+    " Текущий режим: встроенный statusline, если lightline не переопределил его.
+    set statusline+=\ Mode:[%{VimrcMode()}]
+endif
+
+" Текстовые названия основных режимов.
+if has('eval')
+function! VimrcMode() abort
+    let l:m = mode(1)
+    if l:m =~# '^ni'
+        return 'Normal/Insert'
+    elseif l:m =~# '^n'
+        return 'Normal'
+    elseif l:m =~# '^i'
+        return 'Insert'
+    elseif l:m =~# '^R'
+        return 'Replace'
+    elseif l:m =~# '^[vV]' || l:m ==# "\<C-V>"
+        return 'Visual'
+    elseif l:m =~# '^[sS]' || l:m ==# "\<C-S>"
+        return 'Select'
+    elseif l:m =~# '^c'
+        return 'Command'
+    elseif l:m =~# '^t'
+        return 'Terminal'
+    endif
+    return l:m
+endfunction
+endif
+
+" =============================================================================
+" 7. Поиск, складки, мышь
+" =============================================================================
+
+" Подсветить совпадения и обновлять поиск по мере набора.
+set hlsearch
+set incsearch
+" Игнорировать регистр, если запрос не содержит заглавных букв.
+set ignorecase
+set smartcase
+" Адаптировать регистр автодополнения к набираемому префиксу.
+if exists('+infercase')
+    set infercase
+endif
+" Продолжать поиск с начала файла после достижения конца.
+set wrapscan
+" Обычные регулярные выражения и одна замена на строку по умолчанию.
+set magic
+set nogdefault
+" Показывать парные скобки и дополнительно учитывать угловые скобки.
+set showmatch
+set matchpairs=<:>,(:),{:},[:]
+" Складки по отступам, раскрытые до 10-го уровня.
+if has('folding')
+    set foldenable
+    set foldclose=
+    set foldcolumn=1
+    set foldlevel=10
+    set foldlevelstart=10
+    set foldmethod=indent
+    set foldopen=block,hor,mark,percent,quickfix,search,tag,undo
+endif
+" Включить мышь в терминале.
+if has('mouse')
+    set mouse=a
+endif
+" Тайм-ауты сочетаний клавиш и терминальных escape-последовательностей.
+set timeout
+set timeoutlen=1000
+set ttimeoutlen=100
+" Меню дополнения команд.
+if exists('+wildmenu')
+    set wildmenu
+endif
+set wildmode=longest:full,full
+if exists('+wildignore')
+    set wildignore=*.bak,*.bin,*.class,*.exe,*.o,*.obj,*.pyc,*.pyo,*.swp
+endif
+
+" =============================================================================
+" 8. Ручное форматирование и шаблоны
+" =============================================================================
+
+" Форматировать только по явной команде; сохранять позицию курсора.
+" Внимание: gg=G применяет правила отступов ко всему файлу.
+if has('eval')
+function! VimrcFormatFile() abort
+    let l:view = winsaveview()
+    try
+        normal! gg=G
+        keeppatterns %s/\s\+$//e
+    finally
+        call winrestview(l:view)
+    endtry
+endfunction
+
+" :FormatFile — выровнять отступы и удалить конечные пробелы по запросу.
+command! FormatFile call VimrcFormatFile()
+" :TrimWhitespace — удалить только конечные пробелы, без переотступов.
+command! TrimWhitespace keeppatterns %s/\s\+$//e
+
+" Создать шаблон только в пустом новом буфере, не перезаписывая текст.
+function! VimrcTemplate(type) abort
+    if line('$') != 1 || getline(1) !=# ''
+        return
+    endif
+    if a:type ==# 'sh'
+        call setline(1, ['#!/usr/bin/env bash', ''])
+    elseif a:type ==# 'perl'
+        call setline(1, ['#!/usr/bin/env perl', '', 'use strict;', 'use warnings;', ''])
+    elseif a:type ==# 'python'
+        call setline(1, ['#!/usr/bin/env python3', ''])
+    endif
+    call cursor(line('$'), 1)
+endfunction
+
+" Новые скрипты получают шаблон; существующие файлы не затрагиваются.
+augroup VimrcTemplates
+    autocmd!
+    autocmd BufNewFile *.sh call VimrcTemplate('sh')
+    autocmd BufNewFile *.pl call VimrcTemplate('perl')
+    autocmd BufNewFile *.py,*.pyw call VimrcTemplate('python')
+augroup END
+
+" =============================================================================
+" 9. Запуск скриптов и сборка
+" =============================================================================
+
+" Запустить текущий скрипт вручную через подходящий интерпретатор.
+" Сначала сохранить изменения; при ошибке записи выполнение прерывается.
+" Путь к файлу экранируется, поэтому поддерживаются пробелы в именах.
+function! VimrcRun() abort
+    let l:file = expand('%:p')
+    if empty(l:file) || &buftype !=# ''
+        echoerr 'Сначала откройте или сохраните обычный файл.'
+        return
+    endif
+    if &filetype ==# 'python'
+        let l:cmd = 'python3'
+    elseif &filetype ==# 'perl'
+        let l:cmd = 'perl'
+    elseif &filetype ==# 'sh'
+        let l:first = getline(1)
+        let l:cmd = l:first =~# '^#!.*\<zsh\>' ? 'zsh' : (l:first =~# '^#!.*\<bash\>' ? 'bash' : 'sh')
+    elseif &filetype ==# 'zsh'
+        let l:cmd = 'zsh'
+    else
+        echoerr 'Запуск для этого типа файла не настроен.'
+        return
+    endif
+    if !executable(l:cmd)
+        echoerr 'Не найден интерпретатор: ' . l:cmd
+        return
+    endif
+    update
+    execute '!' . l:cmd . ' ' . shellescape(l:file, 1)
+endfunction
+
+" Назначить право исполнения только по явной команде :MakeExecutable.
+function! VimrcMakeExecutable() abort
+    let l:file = expand('%:p')
+    if empty(l:file) || &buftype !=# ''
+        echoerr 'Нужен обычный файл.'
+        return
+    endif
+    update
+    execute '!chmod u+x ' . shellescape(l:file, 1)
+endfunction
+command! MakeExecutable call VimrcMakeExecutable()
+
+" Сохранить изменения и запустить выбранный сборщик; при ошибке записи остановиться.
+function! VimrcMake() abort
+    update
+    make
+endfunction
+
+" Переключить оба вида нумерации синхронно.
+function! VimrcToggleNumbers() abort
+    let &number = !&number
+    if exists('+relativenumber')
+        let &relativenumber = &number
+    endif
+endfunction
+
+" Сохранить файл и собрать объектный файл через make -C, не меняя каталог Vim.
+function! VimrcMakeObject() abort
+    if !has('quickfix') || !executable('make')
+        echoerr 'Для сборки нужны make и поддержка quickfix.'
+        return
+    endif
+    let l:file = expand('%:p')
+    if empty(l:file) || &buftype !=# ''
+        echoerr 'Нужен обычный файл исходного кода.'
+        return
+    endif
+    update
+    let l:dir = fnamemodify(l:file, ':h')
+    let l:target = fnamemodify(l:file, ':t:r') . '.o'
+    if &makeprg !=# 'make'
+        echoerr 'F10 рассчитана на makeprg=make; используйте :make для другого сборщика.'
+        return
+    endif
+    execute 'make -C ' . shellescape(l:dir, 1) . ' -- ' . shellescape(l:target, 1)
+endfunction
+
+endif
+
+" =============================================================================
+" 10. Горячие клавиши
+" =============================================================================
+
+" Leader — запятая: ,r для запуска, ,f для форматирования.
+if has('eval')
+let mapleader = ','
+nnoremap <silent> <leader>r :call VimrcRun()<CR>
+nnoremap <silent> <leader>f :FormatFile<CR>
+" j/k — перемещение по визуальным строкам без счётчика; 5j/5k — по обычным.
+nnoremap <expr> j v:count ? 'j' : 'gj'
+nnoremap <expr> k v:count ? 'k' : 'gk'
+endif
+" Ctrl+H/J/K/L — переключение между окнами.
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+" Центрировать найденное совпадение.
+nnoremap <silent> n nzz
+nnoremap <silent> N Nzz
+nnoremap <silent> * *zz
+nnoremap <silent> # #zz
+" // — убрать подсветку поиска.
+nnoremap <silent> // :nohlsearch<CR>
+" Повторный сдвиг визуального выделения без потери выделения.
+xnoremap < <gv
+xnoremap > >gv
+" %% в командной строке : — экранированный каталог текущего файла.
+if has('eval')
+cnoremap <expr> %% getcmdtype() ==# ':' ? fnameescape(expand('%:p:h')) . '/' : '%%'
+endif
+
+" F2 — сохранить изменения. В insert вернуться к прежнему месту через Ctrl-O.
+nnoremap <F2> :update<CR>
+xnoremap <F2> <Esc>:update<CR>gv
+inoremap <F2> <C-o>:update<CR>
+
+" F3 — поиск по файлам. Rgrep используется, если соответствующий плагин установлен.
+" Иначе открывается встроенная команда :grep для ввода аргументов.
+if has('eval') && has('quickfix')
+    " Если ripgrep уже установлен, использовать его для :grep.
+    if executable('rg')
+        set grepprg=rg\ --vimgrep
+        set grepformat=%f:%l:%c:%m
+    endif
+    nnoremap <expr> <F3> exists(':Rgrep') ? ':Rgrep' . "\<CR>" : ':grep '
+    " Shift+F3 — дописать результаты к предыдущему поиску (стандартное <S-F3>).
+    nnoremap <expr> <S-F3> exists(':RgrepAdd') ? ':RgrepAdd' . "\<CR>" : ':grepadd '
+    " Ctrl+F3 — поиск по открытым буферам, если доступна команда GrepBuffer.
+    nnoremap <expr> <C-F3> exists(':GrepBuffer') ? ':GrepBuffer' . "\<CR>" : ':echo "GrepBuffer: плагин не установлен"' . "\<CR>"
+endif
+
+" F5 — список буферов.
+nnoremap <F5> :buffers<CR>
+xnoremap <F5> <Esc>:buffers<CR>gv
+inoremap <F5> <C-o>:buffers<CR>
+" Shift+F5 — BufExplorer при наличии, иначе стандартный список буферов.
+if has('eval')
+    nnoremap <expr> <S-F5> exists(':BufExplorer') ? ':BufExplorer' . "\<CR>" : ':buffers' . "\<CR>"
+else
+    nnoremap <S-F5> :buffers<CR>
+endif
+" F6/F7 — предыдущий/следующий буфер.
+nnoremap <F6> :bprevious<CR>
+nnoremap <F7> :bnext<CR>
+inoremap <F6> <C-o>:bprevious<CR>
+inoremap <F7> <C-o>:bnext<CR>
+" F9 — сохранить и выполнить :make; F10 — собрать текущий .o.
+if has('eval') && has('quickfix')
+    nnoremap <F9> :call VimrcMake()<CR>
+    inoremap <F9> <C-o>:call VimrcMake()<CR>
+    nnoremap <F10> :call VimrcMakeObject()<CR>
+endif
+" F11 — переключать абсолютную и относительную нумерацию вместе.
+if has('eval')
+    nnoremap <F11> :call VimrcToggleNumbers()<CR>
+    inoremap <F11> <C-o>:call VimrcToggleNumbers()<CR>
+else
+    nnoremap <F11> :set number!<CR>
+    inoremap <F11> <C-o>:set number!<CR>
+endif
+" F12 — встроенный файловый обозреватель netrw (если установлен).
+if has('eval')
+    nnoremap <expr> <F12> exists(':Explore') ? ':Explore' . "\<CR>" : ':echo "netrw не установлен"' . "\<CR>"
+endif
+" Shift+стрелки — переключение вкладок, без дублирующих назначений.
+nnoremap <S-Left> :tabprevious<CR>
+nnoremap <S-Right> :tabnext<CR>
+inoremap <S-Left> <C-o>:tabprevious<CR>
+inoremap <S-Right> <C-o>:tabnext<CR>
+
+" F-клавиши с модификаторами зависят от передачи кодов терминалом.
+" Если сочетание не распознаётся, используйте обычные команды или
+" настраивайте Profiles → Keys в iTerm2.
+"
+" Стандартные безопасные команды сохранены:
+" :q   — выход (предупреждает о несохранённых изменениях).
+" :w   — запись; :q! и :w! — только по явному запросу.
+" :FormatFile — форматирование вручную; :MakeExecutable — права вручную.
+"
+" Примечание: конфигурация не включает принудительное изменение всех
+" файлов при сохранении, автоматический chmod, устаревшие GUI/терминальные
+" параметры и настройки отсутствующих UltiSnips/YouCompleteMe.

@@ -1,0 +1,76 @@
+" Минимальный .vimrc для Vim 8/9 и iTerm2 (macOS).
+" Без сторонних плагинов и автоматического изменения файлов.
+
+set nocompatible                " Современный режим Vim
+set encoding=utf-8              " Кодировка редактора
+set fileencodings=ucs-bom,utf-8,cp1251,koi8-r " Чтение файлов
+filetype plugin indent on       " Типы файлов и отступы
+if has('syntax')
+    syntax enable               " Подсветка синтаксиса
+endif
+
+" Интерфейс
+set number                      " Номера строк
+if exists('+relativenumber')
+    set relativenumber          " Относительная нумерация
+endif
+set scrolloff=5                 " Контекст вокруг курсора
+set showcmd                     " Показывать набираемую команду
+set laststatus=2                " Всегда показывать строку состояния
+set background=dark             " Для тёмного фона iTerm2
+if exists('+cursorline')
+    set cursorline              " Подсветка текущей строки
+endif
+if has('mouse')
+    set mouse=a                 " Поддержка мыши
+endif
+
+" Отступы
+set expandtab                   " Пробелы вместо Tab
+set tabstop=4                   " Ширина табуляции
+set shiftwidth=4                " Шаг отступа
+set softtabstop=4               " Шаг Tab и Backspace
+set autoindent                  " Копировать предыдущий отступ
+set backspace=indent,eol,start  " Удобное удаление в режиме вставки
+augroup MinimalMakefile
+    autocmd!
+    autocmd FileType make setlocal noexpandtab
+augroup END
+
+" Поиск
+set ignorecase                  " Поиск без учёта регистра
+set smartcase                   " Учитывать заглавные буквы запроса
+set incsearch                   " Поиск при наборе
+set hlsearch                    " Подсветка совпадений
+
+" Буферы, окна, сохранение
+set hidden                      " Переключать изменённые буферы
+set autoread                    " Перечитывать внешние изменения
+set swapfile                    " Восстановление после сбоя
+set writebackup                 " Временная копия при записи
+set nomodeline                  " Не применять настройки из файлов
+set splitbelow                  " Горизонтальные окна снизу
+set splitright                  " Вертикальные окна справа
+set history=1000                " История команд
+if exists('+wildmenu')
+    set wildmenu                " Меню автодополнения команд
+endif
+
+" Системный буфер обмена, если поддерживается сборкой Vim
+if has('clipboard')
+    set clipboard=unnamed
+endif
+
+" Горячие клавиши: F2 — запись, F5 — список буферов,
+" F6/F7 — предыдущий/следующий буфер, Ctrl+H/J/K/L — окна,
+" // — скрыть подсветку поиска.
+nnoremap <F2> :update<CR>
+inoremap <F2> <C-o>:update<CR>
+nnoremap <F5> :buffers<CR>
+nnoremap <F6> :bprevious<CR>
+nnoremap <F7> :bnext<CR>
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+nnoremap <silent> // :nohlsearch<CR>
